@@ -4,20 +4,12 @@ import { startServer } from './server.js';
 
 async function main() {
   console.log('🚀 Iniciando Proyecto Núcleo...');
-  
-  try {
-    // Inicializar base de datos
-    await initDb();
-    
-    // Iniciar servidor API para el dashboard
-    startServer();
-    
-    // Iniciar Bot de Telegram
-    startBot();
-    
-  } catch (error) {
-    console.error('❌ Error fatal al iniciar:', error);
-  }
+  initDb();
+  startServer();
+  await startBot();
 }
 
-main();
+main().catch((error) => {
+  console.error('❌ Error fatal al iniciar:', error);
+  process.exit(1);
+});

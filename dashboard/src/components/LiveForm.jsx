@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
@@ -13,16 +13,17 @@ import {
 } from 'lucide-react';
 import axios from 'axios';
 
+const API = (import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
+
 const LiveForm = () => {
   const { userId } = useParams();
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [editMode, setEditMode] = useState({});
 
   const fetchSession = async () => {
     try {
-      const response = await axios.get(`http://localhost:3000/api/session/${userId}`);
+      const response = await axios.get(`${API}/api/session/${userId}`);
       setSession(response.data);
       setLoading(false);
     } catch (error) {
@@ -40,10 +41,9 @@ const LiveForm = () => {
   const handleUpdate = async (field, value) => {
     setSaving(true);
     try {
-      await axios.post(`http://localhost:3000/api/session/${userId}`, {
+      await axios.post(`${API}/api/session/${userId}`, {
         pillars: { [field]: value }
       });
-      setEditMode({ ...editMode, [field]: false });
       fetchSession();
     } catch (error) {
       console.error('Error updating pillar:', error);
@@ -78,8 +78,8 @@ const LiveForm = () => {
               card={card}
               value={session.pillars[card.id]}
               onSave={(val) => handleUpdate(card.id, val)}
-              saving={saving}
-            />
+                saving={saving}
+              />
           ))}
         </AnimatePresence>
       </div>
@@ -131,6 +131,7 @@ const FormCard = ({ card, value, onSave, saving }) => {
         
         <button 
           onClick={() => isEditing ? onSave(val) : setIsEditing(true)}
+          disabled={saving}
           className={`p-2 glass rounded-xl transition-all ${isEditing ? 'bg-blue-500/20 text-blue-400' : 'hover:bg-white/5'}`}
         >
           {isEditing ? <Save className="w-5 h-5" /> : <TrendingUp className="w-5 h-5" />}

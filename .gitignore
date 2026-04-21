@@ -1,6 +1,9 @@
 node_modules/
 .env
 db.json
+nucleo.db
+nucleo.db-shm
+nucleo.db-wal
 temp/
 dashboard/node_modules/
 dashboard/dist/
